@@ -4,7 +4,10 @@ import {
 } from '@reduxjs/toolkit';
 
 import request from '../../utils/request';
-import { setToken } from '../../utils/token';
+import {
+  clearToken,
+  setToken,
+} from '../../utils/token';
 
 const initialState = {
   error: null,
@@ -56,7 +59,14 @@ export const login = createAsyncThunk(
 const authSlice = createSlice({
   name: PREFIX,
   initialState,
-  reducers: {},
+  reducers: {
+    clearSession: (state) => {
+      state.error = null;
+      state.isAuthenticated = false;
+      state.isFetching = false;
+      state.user = null;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(login.pending, (state) => {
       state.error = null;
@@ -77,6 +87,7 @@ const authSlice = createSlice({
     builder.addCase(getMe.fulfilled, (state, { payload }) => {
       state.isFetching = false;
       state.user = payload;
+      state.isAuthenticated = true;
     });
     builder.addCase(getMe.rejected, (state, { payload }) => {
       state.isFetching = false;
@@ -84,5 +95,11 @@ const authSlice = createSlice({
     });
   },
 });
+
+export const logout = () => (dispatch) => {
+  clearToken();
+  request.removeAuthToken();
+  dispatch(authSlice.actions.clearSession());
+};
 
 export const authReducer = authSlice.reducer;

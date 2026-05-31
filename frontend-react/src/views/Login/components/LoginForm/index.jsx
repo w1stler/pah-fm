@@ -52,7 +52,7 @@ const LoginForm = ({ submitAction }) => {
       if (response?.payload) {
         setNonFieldError(response.payload.detail || response.payload.nonFieldErrors[0]);
       } else {
-        history.push('/');
+        history.push('/drive');
       }
     },
     validationSchema,
@@ -73,6 +73,7 @@ const LoginForm = ({ submitAction }) => {
             label={username}
             placeholder={username}
             value={formik.values.username}
+            inputProps={{ 'data-testid': 'login-username' }}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             error={formik.touched.username && Boolean(formik.errors.username)}
@@ -87,6 +88,7 @@ const LoginForm = ({ submitAction }) => {
             name="password"
             type="password"
             value={formik.values.password}
+            inputProps={{ 'data-testid': 'login-password' }}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             error={formik.touched.password && Boolean(formik.errors.password)}
@@ -104,6 +106,7 @@ const LoginForm = ({ submitAction }) => {
           variant="contained"
           color="primary"
           type="submit"
+          data-testid="login-submit"
           disabled={!(formik.isValid && formik.dirty)}
         >
           {login}
