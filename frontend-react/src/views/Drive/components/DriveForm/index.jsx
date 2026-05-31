@@ -33,10 +33,7 @@ import {
   verify,
 } from '../../../../utils/crypto';
 
-import {
-  addDrive,
-  getDrives,
-} from '../../../../store/slices/drives';
+import { addDrive } from '../../../../store/slices/drives';
 import { addDriveErrorsSelector } from '../../../../store/selectors/drives';
 
 import { FIELDS } from './helpers';
@@ -69,6 +66,10 @@ const hasMileageOrderValues = (first, second) => (
   second !== undefined
 );
 
+const getDeliveryStatus = () => (
+  typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'online'
+);
+
 const DriveForm = ({
   cars,
   projects,
@@ -84,8 +85,8 @@ const DriveForm = ({
   ] = useState(false);
 
   const [
-    submittedDriveStatus,
-    setSubmittedDriveStatus,
+    submittedDriveResult,
+    setSubmittedDriveResult,
   ] = useState(null);
 
   const selectItems = useMemo(() => ({
@@ -121,6 +122,7 @@ const DriveForm = ({
   const clear = useT('Clear');
   const dialogTitle = useT('Confirm drive');
   const submissionMessage = useT('Drive was successfully added to database.');
+  const offlineSubmissionMessage = useT('Drive will be added to database after restoring connection to the internet');
   const unverifiedInfo = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
   const verifiedInfo = useT('This drive was verified.');
   const ok = useT('ok');
@@ -275,9 +277,11 @@ const DriveForm = ({
   const submitDrive = (payload, status) => (
     dispatch(addDrive(payload))
       .then(() => {
-        dispatch(getDrives());
         setIsConfirmationDialogOpen(false);
-        setSubmittedDriveStatus(status);
+        setSubmittedDriveResult({
+          delivery: getDeliveryStatus(),
+          verification: status,
+        });
         formik.resetForm();
       })
   );
@@ -430,17 +434,21 @@ const DriveForm = ({
       </Dialog>
       <Dialog
         classes={{ paper: classes.dialog }}
-        open={Boolean(submittedDriveStatus)}
+        open={Boolean(submittedDriveResult)}
       >
-        <DialogTitle>{submissionMessage}</DialogTitle>
+        <DialogTitle>
+          {submittedDriveResult?.delivery === 'offline' ?
+            offlineSubmissionMessage :
+            submissionMessage}
+        </DialogTitle>
         <DialogContent>
           <Typography>
-            {submittedDriveStatus === 'verified' ? verifiedInfo : unverifiedInfo}
+            {submittedDriveResult?.verification === 'verified' ? verifiedInfo : unverifiedInfo}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button
-            onClick={() => setSubmittedDriveStatus(null)}
+            onClick={() => setSubmittedDriveResult(null)}
             color="primary"
           >
             {ok}

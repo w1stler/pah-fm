@@ -14,6 +14,7 @@ import {
 import storage from 'redux-persist/lib/storage';
 
 import rootReducer from './rootReducer';
+import { syncDrives } from './slices/drives';
 
 const persistConfig = {
   key: 'root',
@@ -45,4 +46,12 @@ if (process.env.NODE_ENV !== 'production' && module.hot) {
   module.hot.accept('./rootReducer', () => store.replaceReducer(rootReducer));
 }
 
-export const persistor = persistStore(store);
+export const persistor = persistStore(store, null, () => {
+  store.dispatch(syncDrives());
+});
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    store.dispatch(syncDrives());
+  });
+}
