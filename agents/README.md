@@ -8,6 +8,7 @@ Start here:
 - [Rollout plan](docs/react-revolution-rollout-plan.md)
 - [React branch strategy](docs/react-revolution-branch-strategy.md)
 - [Release cadence strategy](docs/release-cadence-strategy.md)
+- [React parity gap audit](docs/react-parity-gap-audit.md)
 - [Distance feature notes](docs/distance-traveled-feature.md)
 - [E2E parity scenarios](docs/e2e-parity-scenarios.md)
 - [PR review log](docs/pr-review-log.md)
