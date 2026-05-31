@@ -1,0 +1,28 @@
+name: test frontend react
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [master, release/react-migration-train]
+    paths:
+      - 'frontend-react/**'
+      - '.github/workflows/test-frontend-react.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-react
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 16
+          cache: yarn
+          cache-dependency-path: frontend-react/yarn.lock
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: CI=true yarn test --watchAll=false
