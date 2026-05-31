@@ -18,7 +18,10 @@ import {
 import Page from '../../components/Page';
 import useT from '../../utils/translation';
 import { getDrives } from '../../store/slices/drives';
-import { drivesListSelector } from '../../store/selectors/drives';
+import {
+  drivesListSelector,
+  unsyncedDrivesSelector,
+} from '../../store/selectors/drives';
 
 const getCurrentMonthKey = () => {
   const now = new Date();
@@ -44,6 +47,12 @@ const formatFromTo = (template, drive) => (
     .replace('{destination}', drive.endLocation || '')
 );
 
+const getCurrentMonthTotal = (drives, currentMonth) => (
+  drives
+    .filter(drive => drive.date?.slice(0, 7) === currentMonth)
+    .reduce((total, drive) => total + getDriveDistance(drive), 0)
+);
+
 const DetailLine = ({
   label,
   children,
@@ -63,7 +72,9 @@ const DetailLine = ({
 const DrivesView = () => {
   const [visibleDrive, setVisibleDrive] = useState(null);
   const dispatch = useDispatch();
-  const title = useT('Previous drives');
+  const title = useT('Drives');
+  const syncedTitle = useT('Previous drives');
+  const unsyncedTitle = useT('Unsynchronized drives');
   const emptyMessage = useT('You have no drives stored in database. You can add a new drive by choosing option from the menu.');
   const fromTo = useT('From {from} to {destination}');
   const description = useT('Description:');
@@ -74,15 +85,89 @@ const DrivesView = () => {
   const endingMileage = useT('Ending mileage:');
   const unverifiedDrive = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
   const drives = useSelector(drivesListSelector).data || [];
+  const unsyncedDrives = useSelector(unsyncedDrivesSelector).data || [];
   const currentMonth = getCurrentMonthKey();
-  const totalMileage = drives
-    .filter(drive => drive.date?.slice(0, 7) === currentMonth)
-    .reduce((total, drive) => total + getDriveDistance(drive), 0);
+  const totalMileage = getCurrentMonthTotal(drives, currentMonth);
+  const unsyncedTotalMileage = getCurrentMonthTotal(unsyncedDrives, currentMonth);
   const totalMileageText = useT('Total {total} km', { total: totalMileage });
+  const unsyncedTotalMileageText = useT('Total {total} km', { total: unsyncedTotalMileage });
+  const hasDrives = drives.length || unsyncedDrives.length;
 
   useEffect(() => {
     dispatch(getDrives());
   }, []);
+
+  const renderDriveCards = (items, prefix, getKey) => items.map((drive) => {
+    const driveKey = `${prefix}-${getKey(drive)}`;
+
+    return (
+      <Box
+        mb={2}
+        key={driveKey}
+      >
+        <Card data-testid="drive-card">
+          <CardActionArea
+            onClick={() => {
+              setVisibleDrive(visibleDrive === driveKey ? null : driveKey);
+            }}
+            data-testid="drive-card-toggle"
+          >
+            <Box p={2}>
+              <Typography
+                variant="h6"
+                component="h3"
+              >
+                <Box
+                  component="span"
+                  fontWeight="fontWeightBold"
+                  mr={1}
+                >
+                  {drive.date}
+                </Box>
+                {formatFromTo(fromTo, drive)}
+              </Typography>
+            </Box>
+          </CardActionArea>
+          <Collapse
+            in={visibleDrive === driveKey}
+            timeout="auto"
+            unmountOnExit
+          >
+            <CardContent data-testid="drive-card-details">
+              <DetailLine label={description}>
+                {drive.description}
+              </DetailLine>
+              <DetailLine label={car}>
+                {drive.car?.plates || ''}
+              </DetailLine>
+              <DetailLine label={passenger}>
+                {getPassengerName(drive)}
+              </DetailLine>
+              <DetailLine label={project}>
+                {drive.project?.title || ''}
+              </DetailLine>
+              <DetailLine label={startingMileage}>
+                {drive.startMileage}
+              </DetailLine>
+              <DetailLine label={endingMileage}>
+                {drive.endMileage}
+              </DetailLine>
+              {!drive.isVerified && (
+                <Box
+                  role="alert"
+                  mt={2}
+                >
+                  <Typography>
+                    {unverifiedDrive}
+                  </Typography>
+                </Box>
+              )}
+            </CardContent>
+          </Collapse>
+        </Card>
+      </Box>
+    );
+  });
 
   return (
     <Page title={title}>
@@ -97,9 +182,7 @@ const DrivesView = () => {
         flexDirection="column"
         data-testid="drives-list"
       >
-        {drives.length ? (
-          <Typography>{totalMileageText}</Typography>
-        ) : (
+        {!hasDrives && (
           <Box
             role="alert"
             mt={2}
@@ -107,73 +190,30 @@ const DrivesView = () => {
             <Typography>{emptyMessage}</Typography>
           </Box>
         )}
-        {drives.map(drive => (
-          <Box
-            mb={2}
-            key={drive.id}
-          >
-            <Card data-testid="drive-card">
-              <CardActionArea
-                onClick={() => {
-                  setVisibleDrive(visibleDrive === drive.id ? null : drive.id);
-                }}
-                data-testid="drive-card-toggle"
-              >
-                <Box p={2}>
-                  <Typography
-                    variant="h6"
-                    component="h3"
-                  >
-                    <Box
-                      component="span"
-                      fontWeight="fontWeightBold"
-                      mr={1}
-                    >
-                      {drive.date}
-                    </Box>
-                    {formatFromTo(fromTo, drive)}
-                  </Typography>
-                </Box>
-              </CardActionArea>
-              <Collapse
-                in={visibleDrive === drive.id}
-                timeout="auto"
-                unmountOnExit
-              >
-                <CardContent data-testid="drive-card-details">
-                  <DetailLine label={description}>
-                    {drive.description}
-                  </DetailLine>
-                  <DetailLine label={car}>
-                    {drive.car?.plates || ''}
-                  </DetailLine>
-                  <DetailLine label={passenger}>
-                    {getPassengerName(drive)}
-                  </DetailLine>
-                  <DetailLine label={project}>
-                    {drive.project?.title || ''}
-                  </DetailLine>
-                  <DetailLine label={startingMileage}>
-                    {drive.startMileage}
-                  </DetailLine>
-                  <DetailLine label={endingMileage}>
-                    {drive.endMileage}
-                  </DetailLine>
-                  {!drive.isVerified && (
-                    <Box
-                      role="alert"
-                      mt={2}
-                    >
-                      <Typography>
-                        {unverifiedDrive}
-                      </Typography>
-                    </Box>
-                  )}
-                </CardContent>
-              </Collapse>
-            </Card>
-          </Box>
-        ))}
+        {Boolean(unsyncedDrives.length) && (
+          <>
+            <Typography
+              variant="h4"
+              component="h3"
+            >
+              {unsyncedTitle}
+            </Typography>
+            <Typography>{unsyncedTotalMileageText}</Typography>
+            {renderDriveCards(unsyncedDrives, 'unsynced', drive => drive.timestamp)}
+          </>
+        )}
+        {Boolean(drives.length) && (
+          <>
+            <Typography
+              variant="h4"
+              component="h3"
+            >
+              {syncedTitle}
+            </Typography>
+            <Typography>{totalMileageText}</Typography>
+            {renderDriveCards(drives, 'synced', drive => drive.id)}
+          </>
+        )}
       </Box>
     </Page>
   );
