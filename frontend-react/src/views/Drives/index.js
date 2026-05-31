@@ -72,7 +72,6 @@ const DrivesView = () => {
   const passenger = useT('Passenger');
   const startingMileage = useT('Starting mileage:');
   const endingMileage = useT('Ending mileage:');
-  const distance = useT('Distance:');
   const unverifiedDrive = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
   const drives = useSelector(drivesListSelector).data || [];
   const currentMonth = getCurrentMonthKey();
@@ -159,9 +158,6 @@ const DrivesView = () => {
                   </DetailLine>
                   <DetailLine label={endingMileage}>
                     {drive.endMileage}
-                  </DetailLine>
-                  <DetailLine label={distance}>
-                    {`${getDriveDistance(drive)} km`}
                   </DetailLine>
                   {!drive.isVerified && (
                     <Box
