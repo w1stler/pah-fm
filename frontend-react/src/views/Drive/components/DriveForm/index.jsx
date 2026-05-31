@@ -51,6 +51,21 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
+const fieldTestId = labelName => (
+  `drive-${labelName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`
+);
+
+const emptyStringToUndefined = (value, originalValue) => (
+  originalValue === '' ? undefined : value
+);
+
+const hasMileageOrderValues = (first, second) => (
+  first !== '' &&
+  second !== '' &&
+  first !== undefined &&
+  second !== undefined
+);
+
 const DriveForm = ({
   cars,
   projects,
@@ -106,6 +121,8 @@ const DriveForm = ({
   const skipMessage = useT('Drive was successfully added to database.');
   const skipInfo = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
   const ok = useT('ok');
+  const startMileageOrderError = useT('Start mileage is incorrect');
+  const endMileageOrderError = useT('End mileage is incorrect');
 
   const translatedFieldsLabels = {
     date: useT('Date'),
@@ -125,8 +142,23 @@ const DriveForm = ({
     startLocation: yup.string()
       .required(useT('Start location is required')),
     startMileage: yup.number()
+      .transform(emptyStringToUndefined)
       .min(0, useT('Starting mileage should be greater or equal to 0'))
-      .required(useT('Starting mileage is required')),
+      .required(useT('Starting mileage is required'))
+      .test(
+        {
+          message: startMileageOrderError,
+          test: (value, path) => {
+            const { parent: { endMileage } } = path;
+
+            if (!hasMileageOrderValues(value, endMileage)) {
+              return true;
+            }
+
+            return Number(value) < Number(endMileage);
+          },
+        }
+      ),
     project: yup.string()
       .required(useT('Project is required')),
     car: yup.string()
@@ -136,15 +168,20 @@ const DriveForm = ({
     endLocation: yup.string()
       .required(useT('End location is required')),
     endMileage: yup.number()
+      .transform(emptyStringToUndefined)
       .required(useT('Ending mileage is required'))
       .min(0, useT('Ending mileage should be greater or equal to 0'))
       .test(
         {
-          message: useT('Ending mileage should be greater or equal to starting mileage'),
+          message: endMileageOrderError,
           test: (value, path) => {
             const { parent: { startMileage } } = path;
 
-            return value - startMileage >= 0;
+            if (!hasMileageOrderValues(value, startMileage)) {
+              return true;
+            }
+
+            return Number(value) > Number(startMileage);
           },
         }
       ),
@@ -166,13 +203,13 @@ const DriveForm = ({
       date: new Date().toISOString()
         .split('T')[0],
       startLocation: '',
-      startMileage: 0,
+      startMileage: '',
       project: '',
       car: '',
       passenger: '',
       description: '',
       endLocation: '',
-      endMileage: 0,
+      endMileage: '',
     },
     validationSchema,
     onSubmit: () => {
@@ -282,6 +319,7 @@ const DriveForm = ({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       error={formik.touched[labelName] && Boolean(formik.errors[labelName])}
+                      inputProps={{ 'data-testid': fieldTestId(labelName) }}
                     >
                       {items.map(item => (
                         <MenuItem
@@ -316,13 +354,14 @@ const DriveForm = ({
                   onBlur={formik.handleBlur}
                   error={formik.touched[labelName] && Boolean(formik.errors[labelName])}
                   helperText={formik.touched[labelName] && formik.errors[labelName]}
+                  inputProps={{ 'data-testid': fieldTestId(labelName) }}
                   {...(type === 'date' ? { InputLabelProps: { shrink: true } } : {})}
                 />
               </Box>
             );
           })}
         </Box>
-        <p>
+        <p data-testid="drive-distance">
           {`${traveledDistance} km ${traveled}`}
         </p>
         <Box
@@ -334,6 +373,7 @@ const DriveForm = ({
             variant="contained"
             color="primary"
             disabled={formik.isSubmitting}
+            data-testid="form-submit"
           >
             {submit}
           </Button>
@@ -341,6 +381,7 @@ const DriveForm = ({
             type="button"
             variant="contained"
             onClick={formik.resetForm}
+            data-testid="form-reset"
           >
             {clear}
           </Button>
