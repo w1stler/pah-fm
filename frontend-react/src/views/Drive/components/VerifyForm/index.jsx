@@ -58,6 +58,7 @@ const VerifyForm = ({
             value={formik.values.checksum}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
+            inputProps={{ 'data-testid': 'verify-checksum' }}
           />
         </Box>
         <Box mb={3}>
@@ -72,6 +73,7 @@ const VerifyForm = ({
             onBlur={formik.handleBlur}
             error={formik.touched.signature && Boolean(formik.errors.signature)}
             helperText={formik.touched.signature && formik.errors.signature}
+            inputProps={{ 'data-testid': 'verify-signature' }}
           />
         </Box>
       </Box>
@@ -84,6 +86,7 @@ const VerifyForm = ({
           variant="contained"
           color="primary"
           disabled={formik.isSubmitting}
+          data-testid="verify-submit"
         >
           {submit}
         </Button>
@@ -91,6 +94,7 @@ const VerifyForm = ({
           type="button"
           variant="contained"
           onClick={onSkip}
+          data-testid="verify-skip"
         >
           {skip}
         </Button>

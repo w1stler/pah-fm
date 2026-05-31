@@ -28,7 +28,10 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 
 import useT from '../../../../utils/translation';
-import { hashDict } from '../../../../utils/crypto';
+import {
+  hashDict,
+  verify,
+} from '../../../../utils/crypto';
 
 import {
   addDrive,
@@ -81,9 +84,9 @@ const DriveForm = ({
   ] = useState(false);
 
   const [
-    isSkippedDialogOpen,
-    setIsSkippedDialogOpen,
-  ] = useState(false);
+    submittedDriveStatus,
+    setSubmittedDriveStatus,
+  ] = useState(null);
 
   const selectItems = useMemo(() => ({
     project: projects.map(({
@@ -117,9 +120,9 @@ const DriveForm = ({
   const submit = useT('Submit');
   const clear = useT('Clear');
   const dialogTitle = useT('Confirm drive');
-  const skipTitle = useT('Verification skipped');
-  const skipMessage = useT('Drive was successfully added to database.');
-  const skipInfo = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
+  const submissionMessage = useT('Drive was successfully added to database.');
+  const unverifiedInfo = useT('This drive was not verified, contact with a person from PAH responsible for drives to solve it.');
+  const verifiedInfo = useT('This drive was verified.');
   const ok = useT('ok');
   const startMileageOrderError = useT('Start mileage is incorrect');
   const endMileageOrderError = useT('End mileage is incorrect');
@@ -250,7 +253,7 @@ const DriveForm = ({
     [formik.values]
   );
 
-  const handleSkip = () => {
+  const buildDrivePayload = (values = {}) => {
     const {
       car,
       project,
@@ -258,26 +261,51 @@ const DriveForm = ({
       ...rest
     } = formik.values;
 
-    const payload = {
+    return {
       ...rest,
       isVerified: false,
       car: { id: car },
       project: { id: project },
       passengers: [{ id: passenger }],
       timestamp: Math.floor(Date.now() / 1000),
+      ...values,
     };
+  };
 
-    return dispatch(addDrive(payload))
+  const submitDrive = (payload, status) => (
+    dispatch(addDrive(payload))
       .then(() => {
         dispatch(getDrives());
         setIsConfirmationDialogOpen(false);
-        setIsSkippedDialogOpen(true);
+        setSubmittedDriveStatus(status);
         formik.resetForm();
-      });
+      })
+  );
+
+  const handleSkip = () => {
+    const payload = buildDrivePayload({ isVerified: false });
+
+    return submitDrive(payload, 'unverified');
   };
 
   const handleVerify = (values) => {
-    console.log('confirm', values);
+    const passenger = passengers.find(({ id }) => (
+      String(id) === String(formik.values.passenger)
+    ));
+    const isVerified = Boolean(
+      passenger && verify(
+        hashDriveChecksum,
+        values.signature || 0,
+        passenger.rsaPubE,
+        passenger.rsaModulusN
+      )
+    );
+    const payload = buildDrivePayload({
+      signature: Number(values.signature),
+      isVerified,
+    });
+
+    return submitDrive(payload, isVerified ? 'verified' : 'unverified');
   };
 
   return (
@@ -402,21 +430,17 @@ const DriveForm = ({
       </Dialog>
       <Dialog
         classes={{ paper: classes.dialog }}
-        open={isSkippedDialogOpen}
+        open={Boolean(submittedDriveStatus)}
       >
-        <DialogTitle>{skipTitle}</DialogTitle>
+        <DialogTitle>{submissionMessage}</DialogTitle>
         <DialogContent>
           <Typography>
-            {skipMessage}
-          </Typography>
-          <br />
-          <Typography>
-            {skipInfo}
+            {submittedDriveStatus === 'verified' ? verifiedInfo : unverifiedInfo}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button
-            onClick={() => setIsSkippedDialogOpen(false)}
+            onClick={() => setSubmittedDriveStatus(null)}
             color="primary"
           >
             {ok}
