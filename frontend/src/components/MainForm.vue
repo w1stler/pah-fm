@@ -19,12 +19,14 @@
                 <button
                   type="submit"
                   class="btn btn-primary col-xs-3"
+                  data-testid="form-submit"
                 >
                   {{ $t('drive_form.submit') }}
                 </button>
                 <button
                   v-if="skippable"
                   class="btn btn-secondary mx-2 col-xs-2"
+                  data-testid="form-skip"
                   @click.prevent="$emit('skip')"
                 >
                   {{ $t('common.skip') }}
@@ -34,6 +36,7 @@
                   v-if="resetable"
                   type="reset"
                   class="btn btn-secondary col-xs-2"
+                  data-testid="form-reset"
                   :value="$t('drive_form.reset')"
                 >
               </div>

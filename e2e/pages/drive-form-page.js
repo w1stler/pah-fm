@@ -3,9 +3,10 @@ const { expect } = require('@playwright/test');
 class DriveFormPage {
   constructor(page) {
     this.page = page;
-    this.startMileage = page.locator('input[name="startMileage"]');
-    this.endMileage = page.locator('input[name="endMileage"]');
-    this.submitButton = page.getByRole('button', { name: 'Submit' });
+    this.startMileage = page.getByTestId('drive-start-mileage');
+    this.endMileage = page.getByTestId('drive-end-mileage');
+    this.distance = page.getByTestId('drive-distance');
+    this.submitButton = page.getByTestId('form-submit');
   }
 
   async goto() {
@@ -19,7 +20,7 @@ class DriveFormPage {
   }
 
   async expectDistance(distance) {
-    await expect(this.page.getByText(`${distance} km traveled`)).toBeVisible();
+    await expect(this.distance).toHaveText(`${distance} km traveled`);
   }
 
   async expectMileageFieldsReachable() {
@@ -27,7 +28,7 @@ class DriveFormPage {
     await expect(this.startMileage).toBeVisible();
     await this.endMileage.scrollIntoViewIfNeeded();
     await expect(this.endMileage).toBeVisible();
-    await expect(this.page.getByText(/km traveled/)).toBeVisible();
+    await expect(this.distance).toBeVisible();
     await this.submitButton.scrollIntoViewIfNeeded();
     await expect(this.submitButton).toBeVisible();
   }

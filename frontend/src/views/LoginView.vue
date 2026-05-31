@@ -19,6 +19,7 @@
                   v-model="username"
                   id="username"
                   name="username"
+                  data-testid="login-username"
                   class="form-control"
                   :class="{ 'is-invalid': submitted && !username }"
                 >
@@ -36,6 +37,7 @@
                   v-model="password"
                   id="password"
                   name="password"
+                  data-testid="login-password"
                   class="form-control"
                   :class="{ 'is-invalid': submitted && !password }"
                 >
@@ -49,6 +51,7 @@
               <div class="form-group">
                 <button
                   class="btn btn-primary"
+                  data-testid="login-submit"
                   :disabled="loginInProgress || !username || !password"
                 >
                   {{ $t('common.login') }}
