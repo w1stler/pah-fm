@@ -4,41 +4,65 @@ import React, {
   Fragment,
   lazy,
 } from 'react';
+import { useSelector } from 'react-redux';
 import {
   Switch,
   Redirect,
   Route,
 } from 'react-router-dom';
 import { ROUTES_VISIBILITY } from './utils/constants';
+import { isAuthenticatedSelector } from './store/selectors/auth';
 
-export const renderRoutes = (routes = []) => (
-  <Suspense fallback={<div>Loading...</div>}>
-    <Switch>
-      {routes.map((route) => {
-        const Layout = route.layout || Fragment;
-        const Guard = route.layout || Fragment;
-        const Component = route.component;
+function getRouteRedirect(visibility, isAuthenticated) {
+  if (visibility === ROUTES_VISIBILITY.AUTHENTICATED && !isAuthenticated) {
+    return '/login';
+  }
 
-        return (
-          <Route
+  if (visibility === ROUTES_VISIBILITY.GUEST && isAuthenticated) {
+    return '/drive';
+  }
+
+  return null;
+}
+
+const GuardedRoute = ({ route }) => {
+  const Layout = route.layout || Fragment;
+  const Component = route.component;
+  const isAuthenticated = useSelector(isAuthenticatedSelector);
+  const redirect = getRouteRedirect(route.visibility, isAuthenticated);
+
+  return (
+    <Route
+      key={route.key}
+      path={route.path}
+      exact={route.exact}
+      render={props => (redirect ? (
+        <Redirect to={redirect} />
+      ) : (
+        <Layout>
+          {route.routes ?
+            renderRoutes(route.routes) :
+            <Component {...props} />}
+        </Layout>
+      ))}
+    />
+  );
+};
+
+export function renderRoutes(routes = []) {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <Switch>
+        {routes.map(route => (
+          <GuardedRoute
             key={route.key}
-            path={route.path}
-            exact={route.exact}
-            render={props => (
-              <Guard>
-                <Layout>
-                  {route.routes ?
-                    renderRoutes(route.routes) :
-                    <Component {...props} />}
-                </Layout>
-              </Guard>
-            )}
+            route={route}
           />
-        );
-      })}
-    </Switch>
-  </Suspense>
-);
+        ))}
+      </Switch>
+    </Suspense>
+  );
+}
 
 const routeKeys = {
   HOME: 'home',

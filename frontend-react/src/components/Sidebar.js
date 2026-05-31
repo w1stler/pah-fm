@@ -17,11 +17,15 @@ import { makeStyles } from '@material-ui/styles';
 import CloseIcon from '@material-ui/icons/Close';
 import IconButton from '@material-ui/core/IconButton';
 
-import { useSelector } from 'react-redux';
+import {
+  useDispatch,
+  useSelector,
+} from 'react-redux';
 import LanguagePicker from './LanguagePicker';
 import routes, { routeKeys } from '../routes';
 import useT from '../utils/translation';
 import logo from '../assets/logo_codeforpoznan.svg';
+import { logout } from '../store/slices/auth';
 import {
   currentUserUsernameSelector,
   isAuthenticatedSelector,
@@ -58,6 +62,7 @@ const Sidebar = ({
   onClose,
 }) => {
   const classes = useStyles();
+  const dispatch = useDispatch();
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const username = useSelector(currentUserUsernameSelector);
   const translations = {
@@ -156,7 +161,10 @@ const Sidebar = ({
         >
           <Button
             className={classes.logoutButton}
-            onClick={() => { console.log('dispatch logout'); }}
+            onClick={() => {
+              dispatch(logout());
+              onClose();
+            }}
             disableRipple
           >
             <Typography>Logout</Typography>
@@ -174,4 +182,3 @@ Sidebar.propTypes = {
 };
 
 export default Sidebar;
-
