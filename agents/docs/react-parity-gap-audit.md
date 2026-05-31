@@ -12,7 +12,8 @@ Vue remains the behavior contract.
 
 ## Summary
 
-React is useful as the future direction, but it is not ready to replace Vue.
+React is useful as the future direction, but it is not ready to replace Vue
+until the local release train is exercised against real browsers and staging.
 The risky gaps are not visual polish; they are workflow and field-operation
 behavior:
 
@@ -22,27 +23,33 @@ behavior:
 - offline queued submission and sync,
 - mobile/PWA update behavior.
 
+On the local `release/react-migration-train` branch, the first React parity
+slices now cover login routing, add-drive distance validation, previous drives,
+verified submission, and offline queued submission. These are implementation
+slices, not release approval; browser execution against Vue, React, and staging
+is still required.
+
 ## Current React gaps
 
 ### Routing and navigation
 
 Observed:
 
-- `frontend-react/src/routes.js` defines `/`, `/login`, `/drive`, and `/404`.
+- `frontend-react/src/routes.js` defines `/`, `/login`, `/drive`, `/drives`,
+  and `/404`.
 - Vue has driver routes for `/drive`, `/verify`, and `/drives`, plus passenger
   confirmation routes and logout handling.
-- React route `visibility` is used for sidebar filtering, but route rendering
-  does not enforce authentication.
-- Login currently redirects to `/`, while Vue redirects drivers to `/drive`.
+- React route `visibility` is used for sidebar filtering and guarded rendering.
+- Login redirects drivers to `/drive`.
 
 Impact:
 
 - Playwright login contract expects the driver to land on Add Drive.
 - Users may access or miss workflows that Vue currently exposes.
 
-Next PR candidate:
+Status:
 
-- React login/routing parity.
+- Implemented on the local release train; still needs full browser execution.
 
 ### Add-drive form
 
@@ -51,10 +58,9 @@ Observed:
 - React computes distance with
   `Math.max(endMileage - startMileage, 0)`.
 - Vue computes the same visible distance clamp.
-- React allows `endMileage == startMileage`.
-- Vue rejects `startMileage >= endMileage`.
-- React initializes mileage fields to `0`; Vue initializes them as empty
-  strings.
+- React rejects `endMileage <= startMileage`, matching Vue's
+  `startMileage >= endMileage` rejection.
+- React initializes mileage fields as empty strings, matching Vue.
 - React submits through a confirmation dialog; Vue navigates to `/verify`.
 
 Impact:
@@ -64,9 +70,11 @@ Impact:
 - The route and confirmation flow differ, which affects browser contract tests
   and users.
 
-Next PR candidate:
+Status:
 
-- React Add Drive distance and validation parity.
+- Distance and validation parity is implemented on the local release train.
+- The route-vs-dialog confirmation shape still differs and needs browser
+  contract coverage.
 
 ### Verification/signature
 
@@ -74,38 +82,39 @@ Observed:
 
 - React has `VerifyForm`.
 - React skip flow can add an unverified drive.
-- React `handleVerify` currently logs values and does not complete verified
-  drive submission.
+- React `handleVerify` submits the signature and uses the same RSA verification
+  helper for the local result message.
 - Vue verifies the signature against passenger RSA values and submits the drive
   through the shared `SUBMIT` flow.
 
-Impact:
+Remaining risk:
 
-- Verified drive workflow is incomplete in React.
-- Passenger-verification parity cannot be claimed yet.
+- Verified drive workflow is implemented, but cannot be claimed until an E2E
+  scenario fills the full Add Drive form and submits the verify dialog.
 
 Next PR candidate:
 
-- React drive verification parity.
+- Add Drive verify-dialog E2E contract.
 
 ### Offline and queued submission
 
 Observed:
 
 - Vue stores unsynchronized drives and syncs them when `online` fires.
-- React persists Redux state through `redux-persist`, but the drive add flow
-  posts directly to the API and has no visible unsynced-drive queue.
-- React search did not find `navigator.onLine`, `online`, `offline`, or service
-  worker sync handling.
+- React persists Redux state through `redux-persist`.
+- The local release train queues submitted React drives first, syncs when
+  online, retries on browser `online`, and displays unsynced drives on
+  `/drives`.
 
-Impact:
+Remaining risk:
 
-- Users on poor mobile internet could lose or fail to submit drives in React.
 - This is release-critical because offline field usage is core product behavior.
+- The implementation still needs a mobile/offline Playwright scenario and
+  staging validation before React can be considered production-ready.
 
 Next PR candidate:
 
-- React offline queued-drive parity.
+- Offline queued submission E2E contract.
 
 ### PWA/cache behavior
 
@@ -150,6 +159,7 @@ Existing harness coverage:
 - Login lands on Add Drive.
 - Add Drive distance updates.
 - Lower/equal mileage behavior is visible in the same scenario set.
+- Previous drives route renders empty or card-list state.
 - Desktop and mobile profiles run the same contract.
 
 Needed next coverage:
@@ -159,4 +169,3 @@ Needed next coverage:
 - Offline queued submission.
 - Unsynced drive list and later sync.
 - PWA/cache update smoke.
-
