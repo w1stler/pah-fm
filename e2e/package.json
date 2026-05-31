@@ -1,0 +1,17 @@
+{
+  "name": "pah-fm-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright contract tests for PAH Fleet Manager",
+  "scripts": {
+    "install:browsers": "playwright install chromium",
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:headed": "playwright test --headed",
+    "test:list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0"
+  }
+}
