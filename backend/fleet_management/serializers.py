@@ -78,6 +78,7 @@ class DriveSerializer(serializers.ModelSerializer):
     car = CarSerializer()
     passengers = PassengersField(source="passenger")
     project = ProjectSerializer()
+    diff_mileage = serializers.IntegerField(read_only=True)
     signature = serializers.IntegerField(write_only=True, required=False)
 
     class Meta:
@@ -91,6 +92,7 @@ class DriveSerializer(serializers.ModelSerializer):
             "date",
             "start_mileage",
             "end_mileage",
+            "diff_mileage",
             "description",
             "start_location",
             "end_location",
@@ -98,7 +100,7 @@ class DriveSerializer(serializers.ModelSerializer):
             "signature",
             "is_verified",
         )
-        read_only_fields = ("is_verified",)
+        read_only_fields = ("diff_mileage", "is_verified")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

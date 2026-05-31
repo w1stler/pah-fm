@@ -90,6 +90,7 @@ class DrivesApiTestCase(APITestCase):
         self.assertEqual(drive.date.isoformat(), res.data["date"])
         self.assertEqual(drive.start_mileage, res.data["start_mileage"])
         self.assertEqual(drive.end_mileage, res.data["end_mileage"])
+        self.assertEqual(res.data["diff_mileage"], 250)
         self.assertEqual(drive.description, res.data["description"])
         self.assertEqual(drive.start_location, res.data["start_location"])
         self.assertEqual(drive.end_location, res.data["end_location"])
