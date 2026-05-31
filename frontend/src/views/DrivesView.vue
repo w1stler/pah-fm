@@ -3,10 +3,14 @@
     v-if="!drives.length && !unsyncedDrives.length"
     class="alert alert-warning m-5"
     role="alert"
+    data-testid="drives-list"
   >
     {{ $t('drives.no_driver_drives') }}
   </div>
-  <div v-else>
+  <div
+    v-else
+    data-testid="drives-list"
+  >
     <h4
       class="heading"
       v-if="unsyncedDrives.length"
@@ -23,11 +27,13 @@
       class="card"
       v-for="drive in unsyncedDrives"
       :key="drive.id"
+      data-testid="drive-card"
     >
       <div
         class="card-header"
         @click="showDrive(drive.timestamp)"
         :class="{ verified: drive.isVerified }"
+        data-testid="drive-card-toggle"
       >
         <h5 class="mb-0">
           <span class="font-weight-bold">{{ drive.date }}</span>
@@ -35,7 +41,10 @@
         </h5>
       </div>
       <div :class="['collapse', { show: visibleDrive === drive.timestamp }]">
-        <div class="card-body">
+        <div
+          class="card-body"
+          data-testid="drive-card-details"
+        >
           <p>
             <span class="font-weight-bold mr-1">{{ $t('drives.description') }}</span>
             <span>{{ drive.description }}</span>
@@ -87,11 +96,13 @@
       class="card"
       v-for="drive in drives"
       :key="drive.id"
+      data-testid="drive-card"
     >
       <div
         class="card-header"
         @click="showDrive(drive.id)"
         :class="{ verified: drive.isVerified }"
+        data-testid="drive-card-toggle"
       >
         <h5 class="mb-0">
           <span class="font-weight-bold">{{ drive.date }}</span>
@@ -99,7 +110,10 @@
         </h5>
       </div>
       <div :class="['collapse', { show: visibleDrive === drive.id }]">
-        <div class="card-body">
+        <div
+          class="card-body"
+          data-testid="drive-card-details"
+        >
           <p>
             <span class="font-weight-bold mr-1">{{ $t('drives.description') }}</span>
             <span>{{ drive.description }}</span>
