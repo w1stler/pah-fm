@@ -3,7 +3,7 @@ name: test frontend
 on:
   workflow_call:
   pull_request:
-    branches: [master]
+    branches: [master, release/react-migration-train]
     paths: ['frontend/**']
 
 jobs:
