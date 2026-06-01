@@ -191,9 +191,8 @@ Cases:
 - Confirm synchronization.
 - Repeat the smoke path on a mobile viewport.
 
-This is release-critical for React parity, but can come after the first
-Playwright harness PR if setup is too fragile. It should be in place before a
-production React cutover.
+The local release train covers offline unverified submission and visibility in
+Previous Drives. Reconnect synchronization still needs a dedicated scenario.
 
 ### PWA/cache update smoke
 

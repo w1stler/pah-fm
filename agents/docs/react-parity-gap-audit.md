@@ -107,16 +107,18 @@ Observed:
 - The local release train queues submitted React drives first, syncs when
   online, retries on browser `online`, and displays unsynced drives on
   `/drives`.
+- The local release train has an offline Playwright contract for unverified
+  submission and unsynced-drive visibility.
 
 Remaining risk:
 
 - This is release-critical because offline field usage is core product behavior.
-- The implementation still needs a mobile/offline Playwright scenario and
-  staging validation before React can be considered production-ready.
+- Reconnect synchronization and staging validation are still required before
+  React can be considered production-ready.
 
 Next PR candidate:
 
-- Offline queued submission E2E contract.
+- Reconnect synchronization E2E contract.
 
 ### PWA/cache behavior
 
