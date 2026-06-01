@@ -154,9 +154,13 @@ Cases:
 - Fill required fields.
 - Continue to confirmation.
 - Skip verification if that is current Vue behavior.
-- Confirm the drive appears in the recent drives list or API response.
+- Stub the final `POST /drives` response so staging smoke runs do not create
+  real records.
+- Confirm the submitted payload contains the expected mileage, locations, and
+  unverified state.
 
-This can be a second-wave scenario if local data setup is fragile.
+This scenario is implemented on the local release train for the unverified
+skip path. A verified-signature variant still needs a valid signature fixture.
 
 ### Mobile navigation smoke
 

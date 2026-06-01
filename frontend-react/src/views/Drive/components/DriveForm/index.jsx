@@ -351,7 +351,7 @@ const DriveForm = ({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       error={formik.touched[labelName] && Boolean(formik.errors[labelName])}
-                      inputProps={{ 'data-testid': fieldTestId(labelName) }}
+                      SelectDisplayProps={{ 'data-testid': fieldTestId(labelName) }}
                     >
                       {items.map(item => (
                         <MenuItem

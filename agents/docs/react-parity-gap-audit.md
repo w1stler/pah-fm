@@ -73,8 +73,9 @@ Impact:
 Status:
 
 - Distance and validation parity is implemented on the local release train.
-- The route-vs-dialog confirmation shape still differs and needs browser
-  contract coverage.
+- The route-vs-dialog confirmation shape still differs, but the local release
+  train now has a browser contract that covers a complete Add Drive submission
+  into the confirmation step and unverified skip path.
 
 ### Verification/signature
 
@@ -89,12 +90,13 @@ Observed:
 
 Remaining risk:
 
-- Verified drive workflow is implemented, but cannot be claimed until an E2E
-  scenario fills the full Add Drive form and submits the verify dialog.
+- Unverified skip submission has E2E contract coverage.
+- Verified signature submission still needs a browser scenario with a valid
+  signature fixture.
 
 Next PR candidate:
 
-- Add Drive verify-dialog E2E contract.
+- Add Drive verified-signature E2E contract.
 
 ### Offline and queued submission
 
