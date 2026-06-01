@@ -64,11 +64,13 @@ npm run test:headed
 - Add-drive distance display.
 - Mileage validation copy for lower/equal ending mileage.
 - Add-drive submission through the confirmation step.
+- Offline add-drive submission queues an unverified drive and keeps it visible
+  in Previous Drives.
 - Mobile layout smoke for the add-drive form.
 
 The submission contract stubs the final `POST /drives` response in the browser
 so staging runs do not create real drive records while still asserting the
 payload sent by the app.
 
-Offline queue/sync and PWA/cache update checks are release-critical for React
+Reconnect sync and PWA/cache update checks are release-critical for React
 cutover, but they will be added after this first harness is stable.

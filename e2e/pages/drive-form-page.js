@@ -97,6 +97,15 @@ class DriveFormPage {
     )).toBeVisible();
   }
 
+  async expectOfflineSubmissionSuccess() {
+    await expect(this.page.getByText(
+      'Drive will be added to database after restoring connection to the internet'
+    )).toBeVisible();
+    await expect(this.page.getByText(
+      'This drive was not verified, contact with a person from PAH responsible for drives to solve it.'
+    )).toBeVisible();
+  }
+
   async expectMileageFieldsReachable() {
     await this.startMileage.scrollIntoViewIfNeeded();
     await expect(this.startMileage).toBeVisible();
