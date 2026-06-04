@@ -109,16 +109,20 @@ Observed:
   `/drives`.
 - The local release train has an offline Playwright contract for unverified
   submission and unsynced-drive visibility.
+- The local release train has a reconnect Playwright contract that stubs a
+  successful sync response and verifies the queued drive leaves the unsynced
+  list.
 
 Remaining risk:
 
 - This is release-critical because offline field usage is core product behavior.
-- Reconnect synchronization and staging validation are still required before
-  React can be considered production-ready.
+- Full browser execution against Vue and React targets, plus staging validation,
+  are still required before React can be considered production-ready.
 
 Next PR candidate:
 
-- Reconnect synchronization E2E contract.
+- PWA/cache update smoke, after core workflow tests are executable in local or
+  staging environments.
 
 ### PWA/cache behavior
 

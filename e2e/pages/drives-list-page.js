@@ -54,6 +54,11 @@ class DrivesListPage {
     await expect(this.list.getByText(startLocation)).toBeVisible();
     await expect(this.list.getByText(endLocation)).toBeVisible();
   }
+
+  async expectUnsyncedDriveGone({ startLocation, endLocation }) {
+    await expect(this.list.getByText(startLocation)).toHaveCount(0);
+    await expect(this.list.getByText(endLocation)).toHaveCount(0);
+  }
 }
 
 module.exports = { DrivesListPage };

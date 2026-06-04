@@ -191,8 +191,9 @@ Cases:
 - Confirm synchronization.
 - Repeat the smoke path on a mobile viewport.
 
-The local release train covers offline unverified submission and visibility in
-Previous Drives. Reconnect synchronization still needs a dedicated scenario.
+The local release train covers offline unverified submission, visibility in
+Previous Drives, and reconnect synchronization after a successful stubbed sync
+response.
 
 ### PWA/cache update smoke
 
