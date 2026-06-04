@@ -66,11 +66,13 @@ npm run test:headed
 - Add-drive submission through the confirmation step.
 - Offline add-drive submission queues an unverified drive and keeps it visible
   in Previous Drives.
+- Reconnect sync submits the queued drive after the browser comes back online
+  and removes it from the unsynchronized list.
 - Mobile layout smoke for the add-drive form.
 
 The submission contract stubs the final `POST /drives` response in the browser
 so staging runs do not create real drive records while still asserting the
 payload sent by the app.
 
-Reconnect sync and PWA/cache update checks are release-critical for React
-cutover, but they will be added after this first harness is stable.
+PWA/cache update checks remain release-critical for React cutover and should be
+added after the core form/offline harness is stable.

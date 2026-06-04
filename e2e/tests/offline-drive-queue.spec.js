@@ -2,13 +2,7 @@ const { test } = require('@playwright/test');
 const { DriveFormPage } = require('../pages/drive-form-page');
 const { DrivesListPage } = require('../pages/drives-list-page');
 const { LoginPage } = require('../pages/login-page');
-
-const setBrowserOffline = async (page, context, isOffline) => {
-  await context.setOffline(isOffline);
-  await page.evaluate((offline) => {
-    window.dispatchEvent(new Event(offline ? 'offline' : 'online'));
-  }, isOffline);
-};
+const { setBrowserOffline } = require('../support/network');
 
 test.describe('offline drive queue contract', () => {
   test.beforeEach(async ({ page, context }) => {
