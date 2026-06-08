@@ -12,9 +12,9 @@ RUN apt update && apt install -y \
 
 COPY Pipfile Pipfile.lock ./
 
-RUN pip install --upgrade pip         \
-   && pip install pipenv==2022.12.19  \
-   && pipenv install --system --dev   \
+RUN pip install 'pip<24' 'setuptools<68' wheel \
+   && pip install pipenv==2022.12.19           \
+   && pipenv install --system --dev            \
    && pipenv --clear
 
 ADD ./ ./

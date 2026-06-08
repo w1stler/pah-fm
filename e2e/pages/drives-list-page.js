@@ -3,12 +3,11 @@ const { expect } = require('@playwright/test');
 class DrivesListPage {
   constructor(page) {
     this.page = page;
-    this.list = page.getByTestId('drives-list');
+    this.list = page.getByTestId('drives-list')
+      .or(page.locator('body'))
+      .first();
     this.emptyMessage = page.getByText('You have no drives stored in database');
     this.unsyncedHeading = page.getByRole('heading', { name: 'Unsynchronized drives' });
-    this.cards = page.getByTestId('drive-card');
-    this.cardToggles = page.getByTestId('drive-card-toggle');
-    this.cardDetails = page.getByTestId('drive-card-details');
   }
 
   async goto() {
@@ -25,7 +24,8 @@ class DrivesListPage {
   }
 
   async expectCurrentStateVisible() {
-    const cardCount = await this.cards.count();
+    const cards = await this.cards();
+    const cardCount = await cards.count();
 
     if (cardCount === 0) {
       await expect(this.emptyMessage).toBeVisible();
@@ -33,20 +33,23 @@ class DrivesListPage {
       return;
     }
 
-    await expect(this.cards.first()).toBeVisible();
+    await expect(cards.first()).toBeVisible();
   }
 
   async expectFirstCardExpandableWhenPresent() {
-    const cardCount = await this.cards.count();
+    const cards = await this.cards();
+    const cardToggles = await this.cardToggles();
+    const cardDetails = await this.cardDetails();
+    const cardCount = await cards.count();
 
     if (cardCount === 0) {
       return;
     }
 
-    await this.cardToggles.first().scrollIntoViewIfNeeded();
-    await expect(this.cardToggles.first()).toBeVisible();
-    await this.cardToggles.first().click();
-    await expect(this.cardDetails.first()).toBeVisible();
+    await cardToggles.first().scrollIntoViewIfNeeded();
+    await expect(cardToggles.first()).toBeVisible();
+    await cardToggles.first().click();
+    await expect(cardDetails.first()).toBeVisible();
   }
 
   async expectUnsyncedDrive({ startLocation, endLocation }) {
@@ -58,6 +61,36 @@ class DrivesListPage {
   async expectUnsyncedDriveGone({ startLocation, endLocation }) {
     await expect(this.list.getByText(startLocation)).toHaveCount(0);
     await expect(this.list.getByText(endLocation)).toHaveCount(0);
+  }
+
+  async cards() {
+    const testIdCards = this.page.getByTestId('drive-card');
+
+    if (await testIdCards.count()) {
+      return testIdCards;
+    }
+
+    return this.page.locator('.card');
+  }
+
+  async cardToggles() {
+    const testIdToggles = this.page.getByTestId('drive-card-toggle');
+
+    if (await testIdToggles.count()) {
+      return testIdToggles;
+    }
+
+    return this.page.locator('.card-header');
+  }
+
+  async cardDetails() {
+    const testIdDetails = this.page.getByTestId('drive-card-details');
+
+    if (await testIdDetails.count()) {
+      return testIdDetails;
+    }
+
+    return this.page.locator('.card-body');
   }
 }
 

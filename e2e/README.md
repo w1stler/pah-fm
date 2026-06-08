@@ -16,25 +16,45 @@ npm run install:browsers
 
 ## Local targets
 
-Start the app stack first:
+Use Docker Compose for the local app stack. From the repository root:
 
 ```sh
 make start
 make populate-database
 ```
 
-Then run the contract tests:
+If the backend image fails while installing old Python tooling, rebuild after
+the Dockerfile packaging-tool pin from the release train:
+
+```sh
+docker-compose build --no-cache backend
+make start
+make populate-database
+```
+
+Run the parity contract suite against the current Vue production baseline:
 
 ```sh
 cd e2e
-BASE_URL=http://localhost:8080 npm test
+BASE_URL=http://localhost:8080 npm run test:parity
 ```
 
-React can be checked with the same suite once the React frontend is running:
+Run the same parity suite against the React/reworked branch:
 
 ```sh
-BASE_URL=http://localhost:8090 npm test
+BASE_URL=http://localhost:8090 npm run test:parity
 ```
+
+Run new-feature checks only against the branch that is expected to contain the
+feature:
+
+```sh
+BASE_URL=http://localhost:8090 npm run test:feature
+```
+
+The E2E package can be used as an external harness: keep this checkout on the
+release train and point `BASE_URL` at whichever branch/environment is currently
+running.
 
 ## Credentials
 
@@ -52,6 +72,9 @@ Do not commit staging URLs or credentials.
 
 ```sh
 npm test
+npm run test:all
+npm run test:parity
+npm run test:feature
 npm run test:list
 npm run test:desktop
 npm run test:mobile
@@ -61,13 +84,13 @@ npm run test:headed
 ## First contract scope
 
 - Driver login.
-- Add-drive distance display.
 - Mileage validation copy for lower/equal ending mileage.
 - Add-drive submission through the confirmation step.
 - Offline add-drive submission queues an unverified drive and keeps it visible
   in Previous Drives.
 - Reconnect sync submits the queued drive after the browser comes back online
   and removes it from the unsynchronized list.
+- Add-drive distance display in the feature suite.
 - Mobile layout smoke for the add-drive form.
 
 The submission contract stubs the final `POST /drives` response in the browser
