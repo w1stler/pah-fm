@@ -3,21 +3,36 @@ const { expect } = require('@playwright/test');
 class DriveFormPage {
   constructor(page) {
     this.page = page;
-    this.date = page.getByTestId('drive-date');
-    this.startLocation = page.getByTestId('drive-start-location');
-    this.startMileage = page.getByTestId('drive-start-mileage');
-    this.project = page.getByTestId('drive-project');
-    this.car = page.getByTestId('drive-car');
-    this.passenger = page.getByTestId('drive-passenger');
-    this.description = page.getByTestId('drive-description');
-    this.endLocation = page.getByTestId('drive-end-location');
-    this.endMileage = page.getByTestId('drive-end-mileage');
-    this.distance = page.getByTestId('drive-distance');
-    this.submitButton = page.getByTestId('form-submit');
-    this.verificationChecksum = page.getByTestId('verify-checksum');
-    this.verificationSignature = page.getByTestId('verify-signature');
+    this.date = this.field('drive-date', 'input[name="date"]');
+    this.startLocation = this.field('drive-start-location', 'input[name="startLocation"]');
+    this.startMileage = this.field('drive-start-mileage', 'input[name="startMileage"]');
+    this.project = this.field('drive-project', '[name="project"]');
+    this.car = this.field('drive-car', '[name="car"]');
+    this.passenger = this.field('drive-passenger', '[name="passenger"]');
+    this.description = this.field('drive-description', 'input[name="description"]');
+    this.endLocation = this.field('drive-end-location', 'input[name="endLocation"]');
+    this.endMileage = this.field('drive-end-mileage', 'input[name="endMileage"]');
+    this.distance = page.getByTestId('drive-distance')
+      .or(page.getByText(/^\d+ km traveled$/))
+      .first();
+    this.submitButton = page.getByTestId('form-submit')
+      .or(page.getByRole('button', { name: /^submit$/i }))
+      .first();
+    this.verificationChecksum = page.getByTestId('verify-checksum')
+      .or(page.locator('#driveHash'))
+      .first();
+    this.verificationSignature = page.getByTestId('verify-signature')
+      .or(page.locator('input[name="signature"]'))
+      .first();
     this.verifySkipButton = page.getByTestId('verify-skip')
       .or(page.getByTestId('form-skip'))
+      .or(page.getByRole('button', { name: /^skip$/i }))
+      .first();
+  }
+
+  field(testId, selector) {
+    return this.page.getByTestId(testId)
+      .or(this.page.locator(selector))
       .first();
   }
 

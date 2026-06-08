@@ -6,9 +6,15 @@ const defaultPassword = process.env.E2E_DRIVER_PASSWORD || 'pass123';
 class LoginPage {
   constructor(page) {
     this.page = page;
-    this.username = page.getByTestId('login-username');
-    this.password = page.getByTestId('login-password');
-    this.submitButton = page.getByTestId('login-submit');
+    this.username = page.getByTestId('login-username')
+      .or(page.locator('input[name="username"]'))
+      .first();
+    this.password = page.getByTestId('login-password')
+      .or(page.locator('input[name="password"]'))
+      .first();
+    this.submitButton = page.getByTestId('login-submit')
+      .or(page.getByRole('button', { name: /^login$/i }))
+      .first();
   }
 
   async goto() {

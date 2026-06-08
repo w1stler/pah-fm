@@ -47,20 +47,27 @@ explicitly approves changing the business behavior.
 e2e/
   README.md
   playwright.config.js
-  scenarios/
+  tests/
+    add-drive-mileage-validation.spec.js
     add-drive-distance.spec.js
+    add-drive-submit.spec.js
+    drives-list.spec.js
     login.spec.js
   pages/
     login-page.js
     drive-form-page.js
+  support/
+    drive-api.js
+    network.js
 ```
 
 Suggested run modes:
 
 ```text
-BASE_URL=http://localhost:8080 npm run e2e:vue
-BASE_URL=http://localhost:8090 npm run e2e:react
-BASE_URL=https://staging.example.org npm run e2e:staging
+BASE_URL=http://localhost:8080 npm run test:parity
+BASE_URL=http://localhost:8090 npm run test:parity
+BASE_URL=http://localhost:8090 npm run test:feature
+BASE_URL=https://staging.example.org npm run test:parity
 ```
 
 The actual staging URL should not be committed if it is sensitive.
