@@ -22,8 +22,7 @@ import {
   Select,
   TextField,
   Typography,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/styles';
+} from '@mui/material';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
@@ -39,17 +38,15 @@ import { addDriveErrorsSelector } from '../../../../store/selectors/drives';
 import { FIELDS } from './helpers';
 import VerifyForm from '../VerifyForm';
 
-const useStyles = makeStyles(theme => ({
-  dialog: {
-    [theme.breakpoints.down('sm')]: {
-      width: 'calc(100vw - 20px)',
-      margin: 20,
-      maxWidth: 560,
-    },
-    width: 560,
-    padding: theme.spacing(2),
+const dialogPaperSx = theme => ({
+  width: 560,
+  p: 2,
+  [theme.breakpoints.down('sm')]: {
+    width: 'calc(100vw - 20px)',
+    m: 2.5,
+    maxWidth: 560,
   },
-}));
+});
 
 const fieldTestId = labelName => (
   `drive-${labelName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`
@@ -75,7 +72,6 @@ const DriveForm = ({
   projects,
   passengers,
 }) => {
-  const classes = useStyles();
   const dispatch = useDispatch();
   const formErrors = useSelector(addDriveErrorsSelector);
 
@@ -319,9 +315,11 @@ const DriveForm = ({
         noValidate
       >
         <Box
-          display="flex"
-          flexDirection="column"
-          pt={3}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            pt: 3,
+          }}
         >
           {fieldList.map((field) => {
             const {
@@ -334,7 +332,7 @@ const DriveForm = ({
             if (!field.isTextField) {
               return (
                 <Box
-                  mb={3}
+                  sx={{ mb: 3 }}
                   key={labelName}
                 >
                   <FormControl
@@ -372,7 +370,7 @@ const DriveForm = ({
 
             return (
               <Box
-                mb={3}
+                sx={{ mb: 3 }}
                 key={labelName}
               >
                 <TextField
@@ -386,7 +384,7 @@ const DriveForm = ({
                   onBlur={formik.handleBlur}
                   error={formik.touched[labelName] && Boolean(formik.errors[labelName])}
                   helperText={formik.touched[labelName] && formik.errors[labelName]}
-                  inputProps={{ 'data-testid': fieldTestId(labelName) }}
+                  slotProps={{ htmlInput: { 'data-testid': fieldTestId(labelName) } }}
                   {...(type === 'date' ? { InputLabelProps: { shrink: true } } : {})}
                 />
               </Box>
@@ -397,8 +395,10 @@ const DriveForm = ({
           {`${traveledDistance} km ${traveled}`}
         </p>
         <Box
-          display="flex"
-          justifyContent="space-between"
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+          }}
         >
           <Button
             type="submit"
@@ -420,7 +420,11 @@ const DriveForm = ({
         </Box>
       </form>
       <Dialog
-        classes={{ paper: classes.dialog }}
+        slotProps={{
+          paper: {
+            sx: dialogPaperSx,
+          },
+        }}
         open={isConfirmationDialogOpen}
       >
         <DialogTitle>{dialogTitle}</DialogTitle>
@@ -433,7 +437,11 @@ const DriveForm = ({
         </DialogContent>
       </Dialog>
       <Dialog
-        classes={{ paper: classes.dialog }}
+        slotProps={{
+          paper: {
+            sx: dialogPaperSx,
+          },
+        }}
         open={Boolean(submittedDriveResult)}
       >
         <DialogTitle>

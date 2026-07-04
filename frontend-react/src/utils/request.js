@@ -5,7 +5,7 @@ import {
 } from 'case-converter';
 import { getToken } from './token';
 
-const { REACT_APP_BACKEND_URL: BACKEND_URL } = process.env;
+const { VITE_BACKEND_URL: BACKEND_URL } = import.meta.env;
 
 class Request {
   constructor() {

@@ -1,14 +1,15 @@
-FROM node:16.19
+FROM node:24-bookworm-slim
 
 EXPOSE 8090
 
 WORKDIR /pah-fm/frontend-react
 
 COPY package.json yarn.lock ./
-
-RUN yarn install \
-    && yarn cache clean
-
 ADD ./ ./
 
-ENTRYPOINT ["yarn", "run", "start"]
+RUN corepack enable \
+    && corepack prepare yarn@1.22.22 --activate \
+    && yarn install \
+    && yarn cache clean
+
+CMD ["yarn", "run", "dev"]

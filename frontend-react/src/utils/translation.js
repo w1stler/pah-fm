@@ -9,11 +9,15 @@ import {
   LOCALE_CHANGED,
 } from '@transifex/native';
 
-const { REACT_APP_TRANSIFEX_TOKEN: TRANSIFEX_TOKEN } = process.env;
+const { VITE_TRANSIFEX_TOKEN: TRANSIFEX_TOKEN } = import.meta.env;
 
 const useLanguages = () => txUseLanguages();
 const setLocale = code => tx.setCurrentLocale(code);
-const useT = (str, props) => txUseT(str, props || {});
+const useT = (str, props) => {
+  const t = txUseT();
+
+  return t(str, props || {});
+};
 
 class ErrorPolicy {
   handle(error, sourceString, localeCode) {

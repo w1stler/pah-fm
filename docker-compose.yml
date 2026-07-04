@@ -21,7 +21,7 @@ services:
       - /pah-fm/frontend-react/node_modules
       - ./frontend-react:/pah-fm/frontend-react
     environment:
-      REACT_APP_BACKEND_URL: http://localhost:8000/api/
+      VITE_BACKEND_URL: http://localhost:8000/api/
       PORT: 8090
 
   backend:

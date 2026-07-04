@@ -6,9 +6,9 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import {
-  Switch,
-  Redirect,
+  Navigate,
   Route,
+  Routes,
 } from 'react-router-dom';
 import { ROUTES_VISIBILITY } from './utils/constants';
 import { isAuthenticatedSelector } from './store/selectors/auth';
@@ -25,43 +25,45 @@ function getRouteRedirect(visibility, isAuthenticated) {
   return null;
 }
 
-const GuardedRoute = ({ route }) => {
-  const Layout = route.layout || Fragment;
-  const Component = route.component;
+const RouteRenderer = ({
+  routes = [],
+}) => {
   const isAuthenticated = useSelector(isAuthenticatedSelector);
-  const redirect = getRouteRedirect(route.visibility, isAuthenticated);
 
   return (
-    <Route
-      key={route.key}
-      path={route.path}
-      exact={route.exact}
-      render={props => (redirect ? (
-        <Redirect to={redirect} />
-      ) : (
-        <Layout>
-          {route.routes ?
-            renderRoutes(route.routes) :
-            <Component {...props} />}
-        </Layout>
-      ))}
-    />
+    <Suspense fallback={<div>Loading...</div>}>
+      <Routes>
+        {routes.map((route) => {
+          const Layout = route.layout || Fragment;
+          const Component = route.component;
+          const redirect = getRouteRedirect(route.visibility, isAuthenticated);
+
+          return (
+            <Route
+              path={route.path}
+              element={redirect ? (
+                <Navigate
+                  to={redirect}
+                  replace
+                />
+              ) : (
+                <Layout>
+                  {route.routes ?
+                    <RouteRenderer routes={route.routes} /> :
+                    <Component />}
+                </Layout>
+              )}
+              key={route.key}
+            />
+          );
+        })}
+      </Routes>
+    </Suspense>
   );
 };
 
 export function renderRoutes(routes = []) {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <Switch>
-        {routes.map(route => (
-          <GuardedRoute
-            key={route.key}
-            route={route}
-          />
-        ))}
-      </Switch>
-    </Suspense>
-  );
+  return <RouteRenderer routes={routes} />;
 }
 
 const routeKeys = {
@@ -110,7 +112,12 @@ const routes = [
   {
     path: '*',
     key: routeKeys.DEFAULT,
-    component: () => <Redirect to="/404" />,
+    component: () => (
+      <Navigate
+        to="/404"
+        replace
+      />
+    ),
   },
 ];
 

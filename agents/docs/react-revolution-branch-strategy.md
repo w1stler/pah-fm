@@ -1,6 +1,25 @@
 # React revolution branch strategy
 
-Last updated: 2026-05-31
+Last updated: 2026-07-02
+
+## Current branch decision
+
+The current local integration branch for the final candidate is:
+
+```text
+release/react-revolution-final
+```
+
+This replaces the earlier preference for many review branches during local
+preparation. The previous `release/react-migration-train` remains useful as
+history and source context, but the current goal is one branch containing the
+React migration, Playwright E2E harness, package modernization, and final
+React-only release shape.
+
+`upstream/react-revolution` is already contained in the local train history, so
+the remaining work is not a simple branch merge. The remaining work is to make
+the final branch buildable, modernized, React-only where appropriate, and
+validated against the Vue production contract.
 
 ## Decision
 

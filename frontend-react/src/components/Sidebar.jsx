@@ -7,15 +7,14 @@ import {
   Button,
   Divider,
   Drawer,
-  Grid,
   List,
   ListItem,
   ListItemText,
+  IconButton,
   Typography,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/styles';
-import CloseIcon from '@material-ui/icons/Close';
-import IconButton from '@material-ui/core/IconButton';
+} from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import { useTheme } from '@mui/material/styles';
 
 import {
   useDispatch,
@@ -32,37 +31,38 @@ import {
 } from '../store/selectors/auth';
 import { ROUTES_VISIBILITY } from '../utils/constants';
 
-const useStyles = makeStyles(theme => ({
-  root: {
-    color: theme.palette.sidebar.fg,
-    background: theme.palette.sidebar.bg,
-    height: '100vh',
-    minWidth: 250,
-    padding: theme.spacing(2),
-  },
-  close: {
-    color: theme.palette.sidebar.fg,
-  },
-  link: {
-    color: theme.palette.sidebar.fg,
-    textDecoration: 'none',
-  },
-  grid: {
-    paddingTop: theme.spacing(2),
-    paddingBottom: theme.spacing(2),
-  },
-  logoutButton: {
-    color: theme.palette.sidebar.fg,
-    textTransform: 'none',
-  },
-}));
+const drawerPaperSx = theme => ({
+  color: theme.palette.sidebar.fg,
+  background: theme.palette.sidebar.bg,
+  height: '100vh',
+  minWidth: 250,
+  p: 2,
+});
+
+const closeButtonSx = theme => ({
+  color: theme.palette.sidebar.fg,
+});
+
+const linkSx = theme => ({
+  color: theme.palette.sidebar.fg,
+  textDecoration: 'none',
+});
+
+const codeForPoznanSx = {
+  py: 2,
+};
+
+const logoutButtonSx = theme => ({
+  color: theme.palette.sidebar.fg,
+  textTransform: 'none',
+});
 
 const Sidebar = ({
   open,
   onClose,
 }) => {
-  const classes = useStyles();
   const dispatch = useDispatch();
+  const theme = useTheme();
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const username = useSelector(currentUserUsernameSelector);
   const translations = {
@@ -91,33 +91,41 @@ const Sidebar = ({
       anchor="right"
       open={open}
       onClose={onClose}
-      classes={{ paper: classes.root }}
+      slotProps={{
+        paper: {
+          sx: drawerPaperSx,
+        },
+      }}
     >
-      <Grid
-        container
-        wrap="nowrap"
-        direction="column"
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexWrap: 'nowrap',
+        }}
       >
-        <Grid
-          container
-          wrap="nowrap"
-          justifyContent="flex-end"
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'nowrap',
+            justifyContent: 'flex-end',
+          }}
         >
           <IconButton
             color="primary"
             component="button"
-            className={classes.close}
+            sx={closeButtonSx}
             onClick={onClose}
           >
             <CloseIcon fontSize="large" />
           </IconButton>
-        </Grid>
+        </Box>
         <List>
           {links.map(r => (
             <Link
               key={r.key}
               to={r.path}
-              className={classes.link}
+              style={linkSx(theme)}
               onClick={onClose}
             >
               <ListItem>
@@ -131,11 +139,13 @@ const Sidebar = ({
         <Divider />
         <LanguagePicker />
         <Divider />
-        <Grid
-          container
-          wrap="nowrap"
-          justifyContent="center"
-          className={classes.grid}
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'nowrap',
+            justifyContent: 'center',
+            ...codeForPoznanSx,
+          }}
         >
           <a
             href="https://codeforpoznan.pl"
@@ -148,19 +158,21 @@ const Sidebar = ({
               width={80}
             />
           </a>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
       <Divider />
       {isAuthenticated && (
         <Box
-          width="100%"
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          mt={2}
+          sx={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            mt: 2,
+          }}
         >
           <Button
-            className={classes.logoutButton}
+            sx={logoutButtonSx}
             onClick={() => {
               dispatch(logout());
               onClose();

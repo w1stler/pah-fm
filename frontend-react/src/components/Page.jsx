@@ -1,22 +1,24 @@
 import PropTypes from 'prop-types';
 import {
-  Grid,
+  Box,
   Container,
-} from '@material-ui/core';
+} from '@mui/material';
 
 const Page = ({
   children,
 }) => (
-  <Grid
-    container
-    direction="column"
-    justifyContent="flex-start"
-    alignItems="center"
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      alignItems: 'center',
+    }}
   >
     <Container maxWidth="sm">
       {children}
     </Container>
-  </Grid>
+  </Box>
 );
 
 Page.propTypes = {

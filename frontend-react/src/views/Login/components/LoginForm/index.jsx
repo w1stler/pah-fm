@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Button,
   TextField,
-} from '@material-ui/core';
-import Alert from '@material-ui/lab/Alert';
+  Alert,
+} from '@mui/material';
 
 import useT from '../../../../utils/translation';
 
@@ -29,7 +29,7 @@ const LoginForm = ({ submitAction }) => {
   const passwordMin = useT('Should not be shorter than {min} characters', { min: MIN_PASSWORD });
   const passwordMax = useT('Should not be longer than {max} characters', { max: MAX_PASSWORD });
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const validationSchema = Yup.object().shape({
     username: Yup.string()
@@ -52,7 +52,7 @@ const LoginForm = ({ submitAction }) => {
       if (response?.payload) {
         setNonFieldError(response.payload.detail || response.payload.nonFieldErrors[0]);
       } else {
-        history.push('/drive');
+        navigate('/drive');
       }
     },
     validationSchema,
@@ -61,11 +61,13 @@ const LoginForm = ({ submitAction }) => {
   return (
     <form onSubmit={formik.handleSubmit}>
       <Box
-        display="flex"
-        flexDirection="column"
-        pt={3}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          pt: 3,
+        }}
       >
-        <Box mb={2}>
+        <Box sx={{ mb: 2 }}>
           <TextField
             id="username"
             name="username"
@@ -73,14 +75,14 @@ const LoginForm = ({ submitAction }) => {
             label={username}
             placeholder={username}
             value={formik.values.username}
-            inputProps={{ 'data-testid': 'login-username' }}
+            slotProps={{ htmlInput: { 'data-testid': 'login-username' } }}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             error={formik.touched.username && Boolean(formik.errors.username)}
             helperText={formik.touched.username && formik.errors.username}
           />
         </Box>
-        <Box mb={4}>
+        <Box sx={{ mb: 4 }}>
           <TextField
             fullWidth
             label={password}
@@ -88,7 +90,7 @@ const LoginForm = ({ submitAction }) => {
             name="password"
             type="password"
             value={formik.values.password}
-            inputProps={{ 'data-testid': 'login-password' }}
+            slotProps={{ htmlInput: { 'data-testid': 'login-password' } }}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             error={formik.touched.password && Boolean(formik.errors.password)}
@@ -96,7 +98,7 @@ const LoginForm = ({ submitAction }) => {
           />
         </Box>
         {notFieldError && (
-          <Box mb={2}>
+          <Box sx={{ mb: 2 }}>
             <Alert severity="error">
               {notFieldError}
             </Alert>

@@ -76,7 +76,10 @@ export const getDrives = createAsyncThunk(
 );
 
 export const syncDrives = () => async (dispatch, getState) => {
-  const { drives, auth } = getState();
+  const {
+    drives,
+    auth,
+  } = getState();
   const queuedDrives = getUnsyncedDrives(drives);
 
   if (!queuedDrives.length) {

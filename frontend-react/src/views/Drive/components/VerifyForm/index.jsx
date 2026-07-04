@@ -2,7 +2,7 @@ import {
   Box,
   Button,
   TextField,
-} from '@material-ui/core';
+} from '@mui/material';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
@@ -44,10 +44,12 @@ const VerifyForm = ({
       noValidate
     >
       <Box
-        display="flex"
-        flexDirection="column"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
       >
-        <Box mb={3}>
+        <Box sx={{ mb: 3 }}>
           <TextField
             id="verify-checksum"
             name="checksum"
@@ -58,10 +60,10 @@ const VerifyForm = ({
             value={formik.values.checksum}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            inputProps={{ 'data-testid': 'verify-checksum' }}
+            slotProps={{ htmlInput: { 'data-testid': 'verify-checksum' } }}
           />
         </Box>
-        <Box mb={3}>
+        <Box sx={{ mb: 3 }}>
           <TextField
             id="verify-signature"
             name="signature"
@@ -73,13 +75,15 @@ const VerifyForm = ({
             onBlur={formik.handleBlur}
             error={formik.touched.signature && Boolean(formik.errors.signature)}
             helperText={formik.touched.signature && formik.errors.signature}
-            inputProps={{ 'data-testid': 'verify-signature' }}
+            slotProps={{ htmlInput: { 'data-testid': 'verify-signature' } }}
           />
         </Box>
       </Box>
       <Box
-        display="flex"
-        justifyContent="space-between"
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+        }}
       >
         <Button
           type="submit"

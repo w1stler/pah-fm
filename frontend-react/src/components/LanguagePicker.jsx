@@ -4,10 +4,10 @@ import Flag from 'react-world-flags';
 import {
   List,
   ListItem,
+  ListItemButton,
   ListItemIcon,
   ListItemText,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/styles';
+} from '@mui/material';
 
 import {
   useLanguages,
@@ -30,16 +30,7 @@ const getFlagCode = (langCode) => {
     .toUpperCase();
 };
 
-const useStyles = makeStyles({
-  listItem: {
-    paddingTop: 0,
-    paddingBottom: 0,
-    cursor: 'pointer',
-  },
-});
-
 const LanguagePicker = () => {
-  const classes = useStyles();
   const languages = useLanguages();
   const dispatch = useDispatch();
 
@@ -60,21 +51,26 @@ const LanguagePicker = () => {
       }) => (
         <ListItem
           key={code}
-          className={classes.listItem}
-          button
-          onClick={() => changeLocale(code, rtl)
-          }
+          disablePadding
         >
-          <ListItemIcon>
-            <Flag
-              code={getFlagCode(code)}
-              width={30}
-              height={45}
-            />
-          </ListItemIcon>
-          <ListItemText>
-            {localized_name}
-          </ListItemText>
+          <ListItemButton
+            sx={{
+              py: 0,
+              cursor: 'pointer',
+            }}
+            onClick={() => changeLocale(code, rtl)}
+          >
+            <ListItemIcon>
+              <Flag
+                code={getFlagCode(code)}
+                width={30}
+                height={45}
+              />
+            </ListItemIcon>
+            <ListItemText>
+              {localized_name}
+            </ListItemText>
+          </ListItemButton>
         </ListItem>
       ))}
     </List>

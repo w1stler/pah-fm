@@ -5,6 +5,7 @@ small, reviewable, and safe to release.
 
 Start here:
 
+- [Final integration status](docs/final-integration-status.md)
 - [Rollout plan](docs/react-revolution-rollout-plan.md)
 - [React branch strategy](docs/react-revolution-branch-strategy.md)
 - [Release cadence strategy](docs/release-cadence-strategy.md)

@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 import { configureStore } from '@reduxjs/toolkit';
 import logger from 'redux-logger';
 import {
@@ -23,27 +22,32 @@ const persistConfig = {
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
+const useReduxLogger = import.meta.env.DEV && !import.meta.env.TEST;
 
 export const store = configureStore({
   reducer: persistedReducer,
-  middleware: getDefaultMiddleware => getDefaultMiddleware({
-    serializableCheck: {
-      ignoredActions: [
-        FLUSH,
-        REHYDRATE,
-        PAUSE,
-        PERSIST,
-        PURGE,
-        REGISTER,
-      ],
-    },
-  }).concat(logger),
+  middleware: (getDefaultMiddleware) => {
+    const middleware = getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [
+          FLUSH,
+          REHYDRATE,
+          PAUSE,
+          PERSIST,
+          PURGE,
+          REGISTER,
+        ],
+      },
+    });
+
+    return useReduxLogger ? middleware.concat(logger) : middleware;
+  },
   // Use logger only in dev mode
-  devTools: process.env.NODE_ENV !== 'production',
+  devTools: import.meta.env.DEV,
 });
 
-if (process.env.NODE_ENV !== 'production' && module.hot) {
-  module.hot.accept('./rootReducer', () => store.replaceReducer(rootReducer));
+if (import.meta.hot) {
+  import.meta.hot.accept('./rootReducer', () => store.replaceReducer(rootReducer));
 }
 
 export const persistor = persistStore(store, null, () => {

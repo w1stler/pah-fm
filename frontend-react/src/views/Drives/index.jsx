@@ -9,7 +9,7 @@ import {
   CardContent,
   Collapse,
   Typography,
-} from '@material-ui/core';
+} from '@mui/material';
 import {
   useDispatch,
   useSelector,
@@ -41,17 +41,36 @@ const getPassengerName = drive => (
   ].filter(Boolean).join(' ')
 );
 
-const formatFromTo = (template, drive) => (
-  template
-    .replace('{from}', drive.startLocation || '')
-    .replace('{destination}', drive.endLocation || '')
-);
-
 const getCurrentMonthTotal = (drives, currentMonth) => (
   drives
     .filter(drive => drive.date?.slice(0, 7) === currentMonth)
     .reduce((total, drive) => total + getDriveDistance(drive), 0)
 );
+
+const DriveHeading = ({ drive }) => {
+  const fromTo = useT('From {from} to {destination}', {
+    from: drive.startLocation || '',
+    destination: drive.endLocation || '',
+  });
+
+  return (
+    <Typography
+      variant="h6"
+      component="h3"
+    >
+      <Box
+        component="span"
+        sx={{
+          fontWeight: 'fontWeightBold',
+          mr: 1,
+        }}
+      >
+        {drive.date}
+      </Box>
+      {fromTo}
+    </Typography>
+  );
+};
 
 const DetailLine = ({
   label,
@@ -60,8 +79,10 @@ const DetailLine = ({
   <Typography>
     <Box
       component="span"
-      fontWeight="fontWeightBold"
-      mr={1}
+      sx={{
+        fontWeight: 'fontWeightBold',
+        mr: 1,
+      }}
     >
       {label}
     </Box>
@@ -70,13 +91,15 @@ const DetailLine = ({
 );
 
 const DrivesView = () => {
-  const [visibleDrive, setVisibleDrive] = useState(null);
+  const [
+    visibleDrive,
+    setVisibleDrive,
+  ] = useState(null);
   const dispatch = useDispatch();
   const title = useT('Drives');
   const syncedTitle = useT('Previous drives');
   const unsyncedTitle = useT('Unsynchronized drives');
   const emptyMessage = useT('You have no drives stored in database. You can add a new drive by choosing option from the menu.');
-  const fromTo = useT('From {from} to {destination}');
   const description = useT('Description:');
   const car = useT('With car:');
   const project = useT('Project');
@@ -102,7 +125,7 @@ const DrivesView = () => {
 
     return (
       <Box
-        mb={2}
+        sx={{ mb: 2 }}
         key={driveKey}
       >
         <Card data-testid="drive-card">
@@ -112,20 +135,8 @@ const DrivesView = () => {
             }}
             data-testid="drive-card-toggle"
           >
-            <Box p={2}>
-              <Typography
-                variant="h6"
-                component="h3"
-              >
-                <Box
-                  component="span"
-                  fontWeight="fontWeightBold"
-                  mr={1}
-                >
-                  {drive.date}
-                </Box>
-                {formatFromTo(fromTo, drive)}
-              </Typography>
+            <Box sx={{ p: 2 }}>
+              <DriveHeading drive={drive} />
             </Box>
           </CardActionArea>
           <Collapse
@@ -155,7 +166,7 @@ const DrivesView = () => {
               {!drive.isVerified && (
                 <Box
                   role="alert"
-                  mt={2}
+                  sx={{ mt: 2 }}
                 >
                   <Typography>
                     {unverifiedDrive}
@@ -178,14 +189,16 @@ const DrivesView = () => {
         {title}
       </Typography>
       <Box
-        display="flex"
-        flexDirection="column"
         data-testid="drives-list"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
       >
         {!hasDrives && (
           <Box
             role="alert"
-            mt={2}
+            sx={{ mt: 2 }}
           >
             <Typography>{emptyMessage}</Typography>
           </Box>
