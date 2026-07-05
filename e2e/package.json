@@ -1,0 +1,20 @@
+{
+  "name": "pah-fm-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright contract tests for PAH Fleet Manager",
+  "scripts": {
+    "install:browsers": "playwright install chromium",
+    "test": "playwright test",
+    "test:all": "playwright test",
+    "test:parity": "playwright test login.spec.js add-drive-mileage-validation.spec.js add-drive-submit.spec.js drives-list.spec.js offline-drive-queue.spec.js offline-drive-reconnect.spec.js",
+    "test:feature": "playwright test add-drive-distance.spec.js",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:headed": "playwright test --headed",
+    "test:list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0"
+  }
+}

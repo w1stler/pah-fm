@@ -13,6 +13,7 @@
         type="date"
         v-model="date"
         name="date"
+        data-testid="drive-date"
         :max="currentDate"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['date'] }"
@@ -24,6 +25,7 @@
         type="text"
         v-model="startLocation"
         name="startLocation"
+        data-testid="drive-start-location"
         maxlength="100"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['startLocation'] }"
@@ -41,6 +43,7 @@
         type="number"
         v-model.number="startMileage"
         name="startMileage"
+        data-testid="drive-start-mileage"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['startMileage'] }"
       >
@@ -51,6 +54,7 @@
         v-if="projects.data"
         v-model="project"
         name="project"
+        data-testid="drive-project"
         class="form-control select"
         :class="{ 'select-invalid': isInvalid['project'] }"
         label="title"
@@ -70,6 +74,7 @@
         v-if="cars.data"
         v-model="car"
         name="car"
+        data-testid="drive-car"
         class="form-control select"
         :class="{ 'select-invalid': isInvalid['car'] }"
         label="plates"
@@ -88,6 +93,7 @@
       <v-select
         v-model="passenger"
         name="passenger"
+        data-testid="drive-passenger"
         class="form-control select"
         :class="{ 'select-invalid': isInvalid['passenger'] }"
         label="text"
@@ -101,6 +107,7 @@
         type="text"
         v-model="description"
         name="description"
+        data-testid="drive-description"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['description'] }"
       >
@@ -112,6 +119,7 @@
         maxlength="100"
         v-model="endLocation"
         name="endLocation"
+        data-testid="drive-end-location"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['endLocation'] }"
       >
@@ -128,11 +136,15 @@
         type="number"
         v-model.number="endMileage"
         name="endMileage"
+        data-testid="drive-end-mileage"
         class="form-control"
         :class="{ 'is-invalid': isInvalid['endMileage'] }"
       >
     </div>
-    <div class="form-group col-xs-12">
+    <div
+      class="form-group col-xs-12"
+      data-testid="drive-distance"
+    >
       {{ $t('drive_form.distance_traveled', { distance: distance }) }}
     </div>
   </main-form>

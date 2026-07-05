@@ -13,6 +13,7 @@
           id="driveHash"
           type="text"
           :value="NEW_DRIVE_FORM_CHECKSUM"
+          data-testid="verify-checksum"
           class="form-control passenger-input"
           readonly
         >
@@ -23,6 +24,7 @@
           id="signature"
           name="signature"
           v-model="form.signature"
+          data-testid="verify-signature"
           class="passenger-input"
         />
       </div>
