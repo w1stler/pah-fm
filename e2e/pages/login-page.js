@@ -1,7 +1,5 @@
 const { expect } = require('@playwright/test');
-
-const defaultUsername = process.env.E2E_DRIVER_USERNAME || 'driver@codeforpoznan.pl';
-const defaultPassword = process.env.E2E_DRIVER_PASSWORD || 'pass123';
+const { getDriverCredentials } = require('../support/config');
 
 class LoginPage {
   constructor(page) {
@@ -23,8 +21,8 @@ class LoginPage {
   }
 
   async login({
-    username = defaultUsername,
-    password = defaultPassword,
+    username = getDriverCredentials().username,
+    password = getDriverCredentials().password,
   } = {}) {
     await this.goto();
     await this.username.fill(username);

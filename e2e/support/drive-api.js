@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { allowRealDriveWrites } = require('./config');
 
 const driveEndpointPattern = /\/drives\/?$/;
 
@@ -17,6 +18,11 @@ const stubDriveSubmissionSuccess = async (page) => {
       return;
     }
 
+    if (allowRealDriveWrites()) {
+      await route.continue();
+      return;
+    }
+
     await route.fulfill({
       status: 201,
       contentType: 'application/json',
@@ -26,6 +32,38 @@ const stubDriveSubmissionSuccess = async (page) => {
       },
       body: '{}',
     });
+  });
+};
+
+const stubDriveSubmissionRetry = async (page) => {
+  await page.route(driveEndpointPattern, async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
+
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'authorization, content-type',
+      },
+      body: '{}',
+    });
+  });
+};
+
+const blockUnexpectedDriveWrites = async (page) => {
+  await page.route(driveEndpointPattern, async (route) => {
+    if (route.request().method() !== 'POST' || allowRealDriveWrites()) {
+      await route.continue();
+      return;
+    }
+
+    throw new Error(
+      'Unexpected real drive write blocked. Use stubDriveSubmissionSuccess() or set E2E_ALLOW_REAL_WRITES=true.'
+    );
   });
 };
 
@@ -42,7 +80,9 @@ const expectDrivePayload = (payload, drive) => {
 
 module.exports = {
   expectDrivePayload,
+  blockUnexpectedDriveWrites,
   isDriveSubmissionRequest,
   normalizePayloadValue,
+  stubDriveSubmissionRetry,
   stubDriveSubmissionSuccess,
 };

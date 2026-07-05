@@ -23,6 +23,13 @@ make start
 make populate-database
 ```
 
+When running through Podman, keep the compose command explicit:
+
+```sh
+make COMPOSE="podman compose" start
+make COMPOSE="podman compose" populate-database
+```
+
 If the backend image fails while installing old Python tooling, rebuild after
 the Dockerfile packaging-tool pin from the release train:
 
@@ -52,6 +59,15 @@ feature:
 BASE_URL=http://localhost:8090 npm run test:feature
 ```
 
+Run the same suite against staging with a dedicated smoke account:
+
+```sh
+BASE_URL=https://staging.example.org \
+E2E_DRIVER_USERNAME=driver@example.org \
+E2E_DRIVER_PASSWORD='secret' \
+npm run test:parity
+```
+
 The E2E package can be used as an external harness: keep this checkout on the
 release train and point `BASE_URL` at whichever branch/environment is currently
 running.
@@ -67,6 +83,20 @@ E2E_DRIVER_PASSWORD=pass123
 
 For staging, pass a dedicated smoke-test account through environment variables.
 Do not commit staging URLs or credentials.
+
+## Write safety
+
+Drive submission tests stub `POST /drives` by default. This lets the suite
+assert the payload without creating records in staging.
+
+Only allow real drive writes when that is intentional:
+
+```sh
+E2E_ALLOW_REAL_WRITES=true BASE_URL=http://localhost:8090 npm run test:all
+```
+
+Do not use `E2E_ALLOW_REAL_WRITES=true` against shared staging unless the test
+account and data cleanup are approved.
 
 ## Useful commands
 

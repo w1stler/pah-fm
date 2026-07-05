@@ -1,9 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const { DriveFormPage } = require('../pages/drive-form-page');
 const { LoginPage } = require('../pages/login-page');
+const { blockUnexpectedDriveWrites } = require('../support/drive-api');
 
 test.describe('add-drive mileage validation contract', () => {
   test.beforeEach(async ({ page }) => {
+    await blockUnexpectedDriveWrites(page);
     await new LoginPage(page).login();
   });
 

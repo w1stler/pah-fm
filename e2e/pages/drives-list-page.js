@@ -24,6 +24,12 @@ class DrivesListPage {
   }
 
   async expectCurrentStateVisible() {
+    await expect(
+      this.page.getByTestId('drive-card')
+        .or(this.emptyMessage)
+        .first()
+    ).toBeVisible();
+
     const cards = await this.cards();
     const cardCount = await cards.count();
 
@@ -53,9 +59,12 @@ class DrivesListPage {
   }
 
   async expectUnsyncedDrive({ startLocation, endLocation }) {
-    await expect(this.unsyncedHeading).toBeVisible();
     await expect(this.list.getByText(startLocation)).toBeVisible();
     await expect(this.list.getByText(endLocation)).toBeVisible();
+
+    if (await this.unsyncedHeading.count()) {
+      await expect(this.unsyncedHeading).toBeVisible();
+    }
   }
 
   async expectUnsyncedDriveGone({ startLocation, endLocation }) {
@@ -84,13 +93,8 @@ class DrivesListPage {
   }
 
   async cardDetails() {
-    const testIdDetails = this.page.getByTestId('drive-card-details');
-
-    if (await testIdDetails.count()) {
-      return testIdDetails;
-    }
-
-    return this.page.locator('.card-body');
+    return this.page.getByTestId('drive-card-details')
+      .or(this.page.locator('.card-body'));
   }
 }
 

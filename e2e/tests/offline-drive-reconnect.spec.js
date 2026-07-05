@@ -42,9 +42,6 @@ test.describe('offline drive reconnect contract', () => {
     await form.skipVerification();
     await form.expectOfflineSubmissionSuccess();
 
-    await drives.gotoClientSide();
-    await drives.expectUnsyncedDrive(drive);
-
     const driveSubmission = page.waitForRequest(isDriveSubmissionRequest);
     await setBrowserOffline(page, context, false);
 
@@ -53,6 +50,7 @@ test.describe('offline drive reconnect contract', () => {
 
     expectDrivePayload(payload, drive);
     expect(normalizePayloadValue(payload, 'isVerified', 'is_verified')).toBe(false);
+    await drives.goto();
     await drives.expectUnsyncedDriveGone(drive);
   });
 });

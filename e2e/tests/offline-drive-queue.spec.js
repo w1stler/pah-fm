@@ -2,11 +2,13 @@ const { test } = require('@playwright/test');
 const { DriveFormPage } = require('../pages/drive-form-page');
 const { DrivesListPage } = require('../pages/drives-list-page');
 const { LoginPage } = require('../pages/login-page');
+const { stubDriveSubmissionRetry } = require('../support/drive-api');
 const { setBrowserOffline } = require('../support/network');
 
 test.describe('offline drive queue contract', () => {
   test.beforeEach(async ({ page, context }) => {
     await setBrowserOffline(page, context, false);
+    await stubDriveSubmissionRetry(page);
     await new LoginPage(page).login();
   });
 
@@ -35,7 +37,8 @@ test.describe('offline drive queue contract', () => {
     await form.skipVerification();
     await form.expectOfflineSubmissionSuccess();
 
-    await drives.gotoClientSide();
+    await setBrowserOffline(page, context, false);
+    await drives.goto();
     await drives.expectUnsyncedDrive(drive);
   });
 });
